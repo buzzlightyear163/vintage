@@ -57,7 +57,7 @@ const PANELS=[
   WIN.forEach((n,i)=>button(x+w-15+i*5,y,(' '+WN[n]).padEnd(5),()=>{win=i;upd()},i===win?1:0));
   const e=x+w-2,m=w>=52;put(x+1,y+1,'TICKER',D);right(x+(m?22:20),y+1,'LAST',D);right(x+(m?31:28),y+1,'MCAP',D);right(e-(m?9:0),y+1,'CHANGE',D);if(m)right(e,y+1,'VOLUME',D);
   if(!watch)return wait(x,y+4,w,'READING THE LINE');
-  [...watch.trend].sort((a,b)=>(b[VOL[k]]||0)-(a[VOL[k]]||0)).slice(0,h-2).forEach((r,i)=>{const c=coreOf(r.ca)||r,q=y+2+i;
+  watch.trend.filter(r=>r[VOL[k]]>0).sort((a,b)=>(b[VOL[k]]||0)-(a[VOL[k]]||0)).slice(0,h-2).forEach((r,i)=>{const c=coreOf(r.ca)||r,q=y+2+i;
    put(x+1,q,c.t,B);right(x+(m?22:20),q,px(c.p));right(x+(m?31:28),q,usd(c.mc));right(e-(m?9:0),q,pc(c[k]),c[k]<0?D:B);if(m)right(e,q,usd(r[VOL[k]]));hit(x,q,w,1,()=>open(TICKS.includes(c.t)&&coreOf(c.t)?.ca===c.ca?c.t:c.ca))});
  },
  function(x,y,w,h,on){
