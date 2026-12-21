@@ -108,6 +108,7 @@ function quote(x,y,w){
   const c=subject();put(x+1,y,' '+(c.t||'----')+' ',B,1);put(x+4+(c.t||'----').length,y,(c.name||'').slice(0,w-26),N);if(c.ca){right(x+w-2,y,cut(c.ca),D+.08);hit(x+w-11,y,11,1,()=>copy(c.ca))}
   const p='$'+px(c.p);big(x+1,y+1,p);const q=x+4+p.length*2;
   if(c.ledger){put(q,y+1,'CLASSIC LEDGER',B);put(q,y+2,whole(c.n)+' TRADES',N)}else{put(q,y+1,pc(c.h24),B);put(q+9,y+1,'24H',D);put(q,y+2,pc(c.h1),c.h1<0?D+.08:N);put(q+9,y+2,'1H',D)}
+  if(!c.ledger&&c.liq!=null&&c.liq<5&&c.mc)put(x+1,y+3,' NO LIQUIDITY. THIS PRICE IS NOT REAL. ',B,1);
   let k=x+1;for(const s of [['MCAP',usd(c.mc)],['LIQ',usd(c.liq)],c.ledger?['VOL',usd(c.vol)]:['VOL 24H',usd(c.v24)]]){put(k,y+4,s[0],D);put(k+s[0].length+1,y+4,s[1],B);k+=s[0].length+s[1].length+4}
   if(!c.ledger)Object.keys(TF).forEach((n,i)=>button(x+w-22+i*5,y+5,(' '+n).padEnd(5),()=>{tf=n;live.k=null;pull(true);upd()},n===tf?1:0));
 }
