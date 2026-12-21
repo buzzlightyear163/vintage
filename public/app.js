@@ -39,6 +39,8 @@ function subject(){
 function title(x,y,w,key,name,on){put(x,y,' '.repeat(w),N,on);put(x+1,y,key,on?B:D,on);put(x+2+key.length,y,name,B,on);if(!on)line(x+3+key.length+name.length,y,w-3-key.length-name.length)}
 const wait=(x,y,w,s)=>put(x+Math.max(1,(w-s.length)>>1),y,s,D);
 
+// a coin that carries the name of a coin on the watch list, at another address
+const twinOf=r=>{const c=watch?.copies.find(c=>c.t===r.t||coreOf(c.t)?.name===r.name);return!c||c.ca===r.ca||(r.origin&&r.origin===c.ca)?'':c.mark==='OFFICIAL'?' COPY ':' DUP '};
 const PANELS=[
  function(x,y,w,h,on){
   title(x,y,w,'F1','NEW',on);put(x+7,y,'      ',N,on);
@@ -47,7 +49,7 @@ const PANELS=[
   put(x+1,y+1,'TICKER',D);if(nm)put(x+12,y+1,'NAME',D);right(x+w-26,y+1,'AGE',D);right(x+w-13,y+1,'VALUE USD',D);right(x+w-2,y+1,'TRADES',D);
   if(!rows)return wait(x,y+4,w,net||boardOk?'READING THE LINE':'NO REPLY FROM THE CLASSIC LEDGER');
   const lastNote=!net&&h>9&&board.gap[0];
-  rows.slice(0,h-2-(lastNote?1:0)).forEach((r,i)=>{const q=y+2+i,v=net?r.mc:r.p*1e9*(board.usd||0);put(x+1,q,r.t,B);if(nm)put(x+12,q,r.name.slice(0,22));right(x+w-26,q,age(r.born));right(x+w-13,q,usd(v||null),v>1e4?B:N);right(x+w-2,q,r.n??'--');hit(x,q,w,1,()=>open(r.ca))});
+  rows.slice(0,h-2-(lastNote?1:0)).forEach((r,i)=>{const q=y+2+i,v=net?r.mc:r.p*1e9*(board.usd||0);put(x+1,q,r.t,B);const d=twinOf(r);if(d){put(x+(nm?12:Math.min(2+r.t.length,9)),q,d,B,1)}if(nm)put(x+12+(d?d.length+1:0),q,r.name.slice(0,d?17:22));right(x+w-26,q,age(r.born));right(x+w-13,q,usd(v||null),v>1e4?B:N);right(x+w-2,q,r.n??'--');hit(x,q,w,1,()=>open(r.ca))});
   if(lastNote){const k=board.gap[0],p=Math.abs(k.pct).toFixed(0);put(x+1,y+h-1,`${k.t} ON CLASSIC: ${p}% ${k.pct>0?'OVER':'UNDER'} SOLANA`,N)}
  },
  function(x,y,w,h,on){
