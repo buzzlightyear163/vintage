@@ -63,12 +63,12 @@ const PANELS=[
   put(x+1,y+2,' SOLANA ',B,1);put(m,y+2,' CLASSIC ',B,1);line(x+10,y+2,m-x-11,N);put(x+((w-10)>>1),y+2,' 1:1 SOLC ',B);put(m-1,y+2,'►',B);
   if(!b||b.ready==null)return wait(x,y+5,w,board?'NO REPLY FROM THE BRIDGE':'READING THE LINE');
   const s=[['STATE',b.ready?'READY':'CLOSED',B]];if(b.locked!=null)s.push(['LOCKED ON SOLANA',whole(b.locked)+un,B]);
-  s.push(['LEFT TO RELEASE ON CLASSIC',whole(b.waiting)+un,N],['MAX IN, ONE TRANSFER',whole(b.maxIn)+un,N],['MAX BACK, ONE TRANSFER',whole(b.maxOut)+un,N],['CLASSIC SLOT',whole(board.ledger?.slot),N],['WHO RUNS IT','ONE OPERATOR',N]);
+  if(b.locked!=null&&board.usd)s.push(['WORTH','$'+usd(b.locked*board.usd),N]);s.push(['RUN BY','ONE OPERATOR',N]);for(const f of b.flows||[])s.push([new Date(f.at*1e3).toISOString().slice(11,16)+(f.n>0?' ►TO CLASSIC':' ▼BACK TO SOLANA'),(Math.abs(f.n)<1?Math.abs(f.n).toFixed(2):whole(Math.abs(f.n)))+un,f.n>0?B:N]);
   s.slice(0,h-4).forEach((r,i)=>{const q=y+4+i,l=x+w-2-r[1].length;put(x+1,q,r[0],D+.08);for(let k=x+3+r[0].length;k<l;k++)if(k%2)put(k,q,'.',.34);right(x+w-2,q,r[1],r[2])});
  },
  function(x,y,w,h,on){
   title(x,y,w,'F4','COPY WATCH',on);right(x+w-2,y+1,'SAME NAME',D);if(!watch)return wait(x,y+4,w,'READING THE LINE');
-  watch.copies.forEach((r,i)=>{const q=y+2+i*2;if(q+1>=y+h)return;const ok=r.mark==='OFFICIAL';put(x+1,q,r.t,B);put(x+8,q,ok?' OFFICIAL ':r.mark,ok?B:N,ok?1:0);put(x+20,q,cut(r.ca));right(x+w-2,q,r.count,B);put(x+8,q+1,r.why,D);hit(x,q,w,2,()=>{open(r.t);sub=2;upd()})});
+  watch.copies.forEach((r,i)=>{const q=y+2+i*2;if(q+1>=y+h)return;const ok=r.mark==='OFFICIAL';put(x+1,q,r.t,B);put(x+8,q,ok?' OFFICIAL ':r.mark,ok?B:N,ok?1:0);put(x+20,q,cut(r.ca));right(x+w-2,q,r.count>=30?r.count+'+':r.count,B);put(x+8,q+1,r.why,D);hit(x,q,w,2,()=>{open(r.t);sub=2;upd()})});
   const l=watch.copies.find(r=>r.liar);if(h>=12&&l)put(x+1,y+11,`${cut(l.liar.ca)} CLAIMS $${usd(l.liar.mc)}. NOT ${l.t}.`,N);
  },
  function(x,y,w,h,on){
@@ -81,7 +81,7 @@ const PANELS=[
 const FILE=['TRADES','COIN','COPIES'];
 function trades(x,y,w,h){
   put(x+1,y,'UTC',D);const m=w>50;put(x+(m?11:10),y,'SIDE',D);right(x+(m?28:22),y,'USD',D);right(x+w-(m?12:13),y,'PRICE',D);right(x+w-2,y,'WALLET',D);
-  if(!live.trades)return wait(x,y+3,w,live.err?'NO REPLY FROM THE TRADE FEED':'READING THE LINE');if(!live.trades.length)return wait(x,y+3,w,'NO TRADES YET');
+  if(!live.trades)return wait(x,y+3,w,live.err?'NO REPLY FROM THE TRADE FEED':'READING THE LINE');if(!live.trades.length)return wait(x,y+3,w,subject().ledger?'THE NEXT TRADE PRINTS HERE':'NO TRADES YET');
   live.trades.slice(0,h-1).forEach((t,i)=>{const q=y+1+i;put(x+1,q,t.at,D);put(x+(m?11:10),q,t.b?'▲BUY':'▼SELL',t.b?B:D+.08);right(x+(m?28:22),q,usd(t.usd),t.usd>=1e3?B:N);right(x+w-(m?12:13),q,px(t.p));right(x+w-2,q,(t.w||'').slice(0,6),D)});
 }
 function file(x,y,w,h){
@@ -100,7 +100,7 @@ function twins(x,y,w,h){
   const ok=r.mark==='OFFICIAL';put(x+1,y,ok?' OFFICIAL ':r.mark,B,ok?1:0);put(x+13,y,r.why.slice(0,w-14),D+.05);
   put(x+1,y+2,`${r.count} WITH THE SAME NAME, ${r.dry} WITHOUT LIQUIDITY.`,N);
   put(x+1,y+3,'ADDRESS',D);right(x+24,y+3,'MCAP',D);right(x+35,y+3,'LIQ',D);right(x+w-2,y+3,'AGE',D);
-  r.list.slice(0,h-4).forEach((c,i)=>{const q=y+4+i;put(x+1,q,cut(c.ca));right(x+24,q,usd(c.mc));right(x+35,q,usd(c.liq),(c.liq||0)<5?D:N);right(x+w-2,q,age(c.born),D);hit(x,q,w,1,()=>open(c.ca))});
+  r.list.slice(0,h-4).forEach((c,i)=>{const q=y+4+i;put(x+1,q,cut(c.ca));right(x+24,q,usd(c.mc));right(x+35,q,usd(c.liq),c.liq!=null&&c.liq<5?D:N);right(x+w-2,q,age(c.born),D);hit(x,q,w,1,()=>open(c.ca))});
 }
 function quote(x,y,w){
   const c=subject();put(x+1,y,' '+(c.t||'----')+' ',B,1);put(x+4+(c.t||'----').length,y,(c.name||'').slice(0,w-26),N);if(c.ca){right(x+w-2,y,cut(c.ca),D+.08);hit(x+w-11,y,11,1,()=>copy(c.ca))}
@@ -116,7 +116,7 @@ function ticks(lo,hi,log){
 }
 function chart(x,y,w,h){
   if(h<6)return;const ax=10,cwid=w-ax-1,vh=h>15?3:2,ph=h-vh-1,s=subject();
-  if(!live.k?.length){for(let r=y;r<y+h;r++)for(let c=x+1;c<x+w-1;c+=4)put(c+(r%2)*2,r,'.',.28);const t=live.k?' NO TRADES TO CHART YET ':live.kerr?' CHART LINE BUSY. TRYING AGAIN ':' DRAWING CHART ';put(x+((w-t.length)>>1),y+(h>>1),t,B,1);return}
+  if(!live.k?.length){for(let r=y;r<y+h;r++)for(let c=x+1;c<x+w-1;c+=4)put(c+(r%2)*2,r,'.',.28);const t=live.k?(s.ledger?' CHART STARTS WITH THE NEXT TRADE ':' NO TRADES TO CHART YET '):live.kerr?' CHART LINE BUSY. TRYING AGAIN ':' DRAWING CHART ';put(x+((w-t.length)>>1),y+(h>>1),t,B,1);return}
   const K=live.k.slice(-cwid),n=K.length,off=cwid-n;let mn=Math.min(...K.map(v=>v[3])),mx=Math.max(...K.map(v=>v[2]));if(mx/mn<1.02){mn*=.98;mx*=1.02}
   const log=mx/mn>6,f=log?Math.log:v=>v,a=f(mn),b=f(mx),m=(b-a)*.04,lo=a-m,hi=b+m,Y=v=>(hi-f(v))/(hi-lo)*ph,mv=Math.max(...K.map(v=>v[5]),1e-9),used=new Set();
   const last=K.at(-1)[4],lr=Math.min(ph-1,Math.max(0,Math.floor(Y(last))));used.add(lr);
@@ -201,17 +201,17 @@ const json=async(u,ms=12000)=>{const r=await fetch(u,{signal:AbortSignal.timeout
 const GT='https://api.geckoterminal.com/api/v2/networks/solana/';
 function news(old,now){
   if(!old||!now)return;const was=new Map(old.pools.map(p=>[p.ca,p]));
-  for(const p of now.pools){const o=was.get(p.ca);if(!o)alert_(p.t+' IS NEW ON CLASSIC',p.ca);else if(p.n>o.n){const v=(p.vol-o.vol)*(board.usd||0);alert_(`${p.t} ${p.n-o.n} NEW TRADE${p.n-o.n>1?'S':''}, $${usd(v)}`,p.ca)}}
+  for(const p of now.pools){const o=was.get(p.ca);if(!o)alert_(p.t+' IS NEW ON CLASSIC',p.ca);else if(p.n>o.n){const v=(p.vol-o.vol)*(board.usd||0);alert_(`${p.t} ${p.n-o.n} NEW TRADE${p.n-o.n>1?'S':''}, $${usd(v)}`,p.ca);const u=board.usd||0,r=printed[p.ca]??=[];r.unshift({at:Date.now()/1e3|0,b:p.liq>=o.liq,n:p.vol-o.vol,k:p.p?(p.vol-o.vol)/p.p:0,w:''});r.length=Math.min(r.length,60);mem.set('printed',printed)}}
 }
 function alert_(s,ca){alerts.unshift({s,ca,at:utc()});alerts.length=Math.min(alerts.length,30);say(s);beep(880,.09);beep(1320,.09,.12)}
 async function pullBoard(){try{const b=await json('/api/board'),old=board?.ledger;const last=board;board=b;if(!b.coins.length&&last)board.coins=last.coins;if(!b.ledger&&last)board.ledger=last.ledger;boardOk=true;news(old,b.ledger)}catch{boardOk=false}upd()}
 async function pullWatch(){try{watch=await json('/api/watch',25000)}catch{}upd()}
-let turn=0,infoAt=0;
+let turn=0,infoAt=0;const printed=mem.get('printed',{});
 async function pull(fresh){
   if(document.hidden&&!fresh)return;const k=view==='home'?'SOLC':id,me=fresh?++turn:turn,ok=()=>me===turn;
   if(fresh&&live.key!==k){live={key:k};infoAt=0}
   if(!board)return;const p=poolOf(k);
-  if(p){try{const r=(await json('/api/trades?mint='+p.ca,20000)).trades;if(!ok())return;const u=board.usd||0;live.trades=r.map(t=>({at:new Date(t.at*1e3).toISOString().slice(11,19),b:t.b,usd:t.n*u,p:t.k?t.n/t.k*u:null,w:t.w}));let prev=null;live.k=[...r].reverse().filter(t=>t.k).map(t=>{const v=t.n/t.k*u,o=prev??v;prev=v;return[t.at,o,Math.max(o,v),Math.min(o,v),v,t.n*u]});live.err=false}catch{live.err=true;live.kerr=true}return ok()&&upd()}
+  if(p){try{const j=await json('/api/trades?mint='+p.ca,25000),r=j.down?(printed[p.ca]||[]):j.trades;if(!ok())return;const u=board.usd||0;live.trades=r.map(t=>({at:new Date(t.at*1e3).toISOString().slice(11,19),b:t.b,usd:t.n*u,p:t.k?t.n/t.k*u:null,w:t.w}));let prev=null;live.k=[...r].reverse().filter(t=>t.k).map(t=>{const v=t.n/t.k*u,o=prev??v;prev=v;return[t.at,o,Math.max(o,v),Math.min(o,v),v,t.n*u]});live.err=false}catch{live.err=true;live.kerr=true}return ok()&&upd()}
   const c=anyOf(k),ca=c?.ca||(TICKS.includes(k)?null:k);let pool=c?.pool;
   if(!ca)return;
   if(!coreOf(k)||!pool)try{const ps=(await json('https://api.dexscreener.com/token-pairs/v1/solana/'+ca)).filter(q=>q.baseToken.address===ca);if(!ok())return;
