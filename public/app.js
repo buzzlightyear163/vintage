@@ -12,7 +12,7 @@ let live={},alerts=[],msg='',msgT=0,green=mem.get('green',0),greenNow=green,soun
 const FK=()=>[['F1','NEW'],['F2','TREND'],['F3','BRIDGE'],['F4','COPY'],['F5','ALERT'],...(wide?[['F8','SOUND']]:[]),['F9','COLOR']];
 
 // ---------- the screen: a grid of character cells ----------
-let C,R,cw,ch,W,H,dpr,wide,pad,bez,curve,cells=[],shown=[],hits=[],dirty=true,lastDirty=0;
+let C,R,cw,ch,W,H,dpr,wide,pad,bez,curve,cells=[],shown=[],hits=[],dirty=true;
 const put=(x,y,s,a=N,inv=0)=>{s=String(s);for(let i=0;i<s.length;i++){const q=x+i;if(q>=0&&q<C&&y>=0&&y<R)cells[y*C+q]={c:s[i],a,inv}}};
 const right=(x,y,s,a,inv)=>put(x-String(s).length+1,y,s,a,inv);
 const big=(x,y,s,a=B)=>{for(let i=0;i<s.length;i++){const q=x+i*2;if(q+1>=C)break;cells[y*C+q]={c:s[i],a,big:1};for(const k of [[1,0],[0,1],[1,1]])cells[(y+k[1])*C+q+k[0]]={skip:1}}};
@@ -184,7 +184,7 @@ function cell(i){
   if(q.c===' ')return;const k=q.big?2:1;g.save();g.translate(x0,y0+h*.77);g.scale(k,k);g.fillText(q.c,0,0);g.restore();
 }
 const same=(a,b)=>a===b||(a&&b&&a.c===b.c&&a.a===b.a&&!a.inv===!b.inv&&!a.big===!b.big&&!a.skip===!b.skip&&a.vol===b.vol&&String(a.bar)===String(b.bar));
-function paint(all){compose();let n=0;for(let i=0;i<C*R;i++)if(all||!same(cells[i],shown[i])){cell(i);n++}if(n)for(let i=0;i<C*R;i++)if(cells[i]?.big)cell(i);shown=cells;if(n){dirty=true;lastDirty=performance.now()}}
+function paint(all){compose();let n=0;for(let i=0;i<C*R;i++)if(all||!same(cells[i],shown[i])){cell(i);n++}if(n)for(let i=0;i<C*R;i++)if(cells[i]?.big)cell(i);shown=cells;if(n)dirty=true}
 function read(){let s='';for(let y=1;y<R;y++){for(let x=0;x<C;x++)s+=cells[y*C+x]?.c||' ';s+='\n'}mirror.textContent=s.replace(/ +\n/g,'\n')}
 const upd=()=>{paint();read()};
 function size(){
@@ -256,13 +256,13 @@ const target=e=>{const [x,y]=at(e),h=hits.find(h=>x>=h[0]&&x<h[0]+h[2]&&y>=h[1]&
 cv.addEventListener('click',e=>{const h=target(e);if(h)h[0][4](h[1])});
 cv.addEventListener('pointermove',e=>{cv.style.cursor=target(e)?'pointer':'default'});
 const nav=document.getElementById('keys');[['F1','NEW'],['F2','TREND'],['F3','BRIDGE'],['F4','COPY'],['F5','ALERT'],['F8','SOUND'],['F9','COLOR']].forEach(f=>{const b=document.createElement('button');b.textContent=f.join(' ');b.onclick=()=>{endBoot();key(f[0])};nav.append(b)});
-let last=0,tick=0,bl=0;
+let last=0,tick=0,bl=0,settle=0;
 function frame(t){
   requestAnimationFrame(frame);if(t-last<30)return;last=t;let go=false;
   if(booting){bootN+=still?999:4;go=true;if(bootN>BOOT().reduce((a,l)=>a+l.length+3,0)+(board?40:260))endBoot()}
   else{if(!still&&t-tick>170){tick=t;tapeX++;go=true}if(t-bl>530){bl=t;blink=still||!blink;go=true}if(msg&&t>msgT){msg='';go=true}}
   if(go)paint();const mv=Math.abs(green-greenNow)>.004;if(mv)greenNow+=(green-greenNow)*(still?1:.22);
-  if(mv||t-lastDirty<700){T.show({dirty,green:greenNow,top:1-(pad+ch)/H,curve,bez:bez*dpr,lines:R*Math.max(4,Math.min(10,Math.round(ch/3.4)))});dirty=false}
+  if(dirty)settle=30;if(mv||settle-->0){T.show({dirty,green:greenNow,top:1-(pad+ch)/H,curve,bez:bez*dpr,lines:R*Math.max(4,Math.min(10,Math.round(ch/3.4)))});dirty=false}
 }
 const every=(s,f)=>setInterval(()=>{if(!document.hidden)f()},s*1e3);
 document.fonts.load('40px VT').finally(()=>{
