@@ -80,9 +80,9 @@ const PANELS=[
 // ---------- coin page panels ----------
 const FILE=['TRADES','COIN','COPIES'];
 function trades(x,y,w,h){
-  put(x+1,y,'UTC',D);put(x+11,y,'SIDE',D);right(x+(w>50?28:25),y,'USD',D);right(x+w-12,y,'PRICE',D);right(x+w-2,y,'WALLET',D);
+  put(x+1,y,'UTC',D);const m=w>50;put(x+(m?11:10),y,'SIDE',D);right(x+(m?28:22),y,'USD',D);right(x+w-(m?12:13),y,'PRICE',D);right(x+w-2,y,'WALLET',D);
   if(!live.trades)return wait(x,y+3,w,live.err?'NO REPLY FROM THE TRADE FEED':'READING THE LINE');if(!live.trades.length)return wait(x,y+3,w,'NO TRADES YET');
-  live.trades.slice(0,h-1).forEach((t,i)=>{const q=y+1+i;put(x+1,q,t.at,D);put(x+11,q,t.b?'▲BUY':'▼SELL',t.b?B:D+.08);right(x+(w>50?28:25),q,usd(t.usd),t.usd>=1e3?B:N);right(x+w-12,q,px(t.p));right(x+w-2,q,(t.w||'').slice(0,6),D)});
+  live.trades.slice(0,h-1).forEach((t,i)=>{const q=y+1+i;put(x+1,q,t.at,D);put(x+(m?11:10),q,t.b?'▲BUY':'▼SELL',t.b?B:D+.08);right(x+(m?28:22),q,usd(t.usd),t.usd>=1e3?B:N);right(x+w-(m?12:13),q,px(t.p));right(x+w-2,q,(t.w||'').slice(0,6),D)});
 }
 function file(x,y,w,h){
   const s=subject(),f=live.info,row=(i,a,b,k=N)=>{if(i<h){put(x+1,y+i,a,D+.05);right(x+w-2,y+i,b,k)}};
@@ -98,7 +98,7 @@ function twins(x,y,w,h){
    else if(of){put(x+1,y,'CLASSIC LEDGER COIN.',N);put(x+1,y+1,poolOf(s.ca)?.origin?'BACKED BY THE SOLANA COIN AT '+cut(poolOf(s.ca).origin):'NOT BACKED BY THE SOLANA COIN.',D)}
    else{put(x+1,y,'NOT ON THE COPY WATCH LIST.',N);put(x+1,y+1,'CHECK THE ADDRESS BEFORE YOU TRADE.',D)}return}
   const ok=r.mark==='OFFICIAL';put(x+1,y,ok?' OFFICIAL ':r.mark,B,ok?1:0);put(x+13,y,r.why.slice(0,w-14),D+.05);
-  put(x+1,y+2,`${r.count} WITH THE SAME NAME. ${r.dry} HAVE NO LIQUIDITY.`,N);
+  put(x+1,y+2,`${r.count} WITH THE SAME NAME, ${r.dry} WITHOUT LIQUIDITY.`,N);
   put(x+1,y+3,'ADDRESS',D);right(x+24,y+3,'MCAP',D);right(x+35,y+3,'LIQ',D);right(x+w-2,y+3,'AGE',D);
   r.list.slice(0,h-4).forEach((c,i)=>{const q=y+4+i;put(x+1,q,cut(c.ca));right(x+24,q,usd(c.mc));right(x+35,q,usd(c.liq),(c.liq||0)<5?D:N);right(x+w-2,q,age(c.born),D);hit(x,q,w,1,()=>open(c.ca))});
 }
@@ -221,7 +221,7 @@ async function pull(fresh){
   if(!pool||!ok())return upd();upd();
   const t=TF[tf],jobs=[json(`${GT}pools/${pool}/ohlcv/${t[0]}?aggregate=${t[1]}&limit=170`).then(j=>{if(ok()){live.k=j.data.attributes.ohlcv_list.map(r=>r.map(Number)).reverse();live.kerr=false}}).catch(()=>{if(ok())live.kerr=true})];
   if(view==='coin'){jobs.push(json(`${GT}pools/${pool}/trades`).then(j=>{if(ok()){live.trades=j.data.map(({attributes:a})=>{const b=a.to_token_address===ca;return{at:a.block_timestamp.slice(11,19),b,usd:+a.volume_in_usd,p:+(b?a.price_to_in_usd:a.price_from_in_usd),w:a.tx_from_address}});live.err=false}}).catch(()=>{if(ok())live.err=true}));
-   if(Date.now()-infoAt>12e4){infoAt=Date.now();jobs.push(json(`${GT}tokens/${ca}/info`).then(j=>{const h=j.data.attributes.holders;if(ok()&&h)live.info={n:h.count??null,top:h.distribution_percentage?.top_10!=null?+h.distribution_percentage.top_10:null}}).catch(()=>{if(ok())infoAt=0}))}}
+   if(Date.now()-infoAt>12e4){jobs.push(json(`${GT}tokens/${ca}/info`).then(j=>{const h=j.data.attributes.holders;if(ok())infoAt=Date.now();if(ok()&&h)live.info={n:h.count??null,top:h.distribution_percentage?.top_10!=null?+h.distribution_percentage.top_10:null}}).catch(()=>{}))}}
   await Promise.all(jobs);if(ok())upd();
 }
 
@@ -250,7 +250,7 @@ addEventListener('keydown',e=>{
   if(FK().some(f=>f[0]===e.key)){e.preventDefault();return key(e.key)}if(e.target.closest?.('nav'))return;
   if(e.key==='Escape')return home();if(e.key==='Enter'){e.preventDefault();run()}else if(e.key.length===1&&document.activeElement!==inp)inp.focus();
 });
-addEventListener('hashchange',route);addEventListener('popstate',route);
+addEventListener('popstate',route);
 const at=e=>{let x=e.clientX*dpr/W,y=e.clientY*dpr/H;if(T.gl){const a=(x-.5)/(.5-bez*dpr/W),b=(y-.5)/(.5-bez*dpr/H);x=a*(1+curve*b*b)*.5+.5;y=b*(1+curve*a*a)*.5+.5}return[(x*W-pad)/cw,(y*H-pad)/ch]};
 const target=e=>{const [x,y]=at(e),h=hits.find(h=>x>=h[0]&&x<h[0]+h[2]&&y>=h[1]&&y<h[1]+h[3]);return h&&[h,x]};
 cv.addEventListener('click',e=>{const h=target(e);if(h)h[0][4](h[1])});
@@ -266,7 +266,7 @@ function frame(t){
 }
 const every=(s,f)=>setInterval(()=>{if(!document.hidden)f()},s*1e3);
 document.fonts.load('40px VT').finally(()=>{
-  if(location.hash)route();size();addEventListener('resize',size);requestAnimationFrame(frame);
+  size();if(location.hash)route();addEventListener('resize',size);requestAnimationFrame(frame);
   pullBoard().then(()=>pull(true));pullWatch().then(()=>{if(view==='coin'&&!live.k)pull(true)});
   every(12,pullBoard);every(45,pullWatch);every(20,()=>pull());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){pullBoard();pull()}});
