@@ -1,4 +1,5 @@
 import {tube} from './tube.js';
+import {CA,X} from './coin.js';
 const cv=document.getElementById('crt'),inp=document.getElementById('cmd'),mirror=document.getElementById('mirror');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tx=document.createElement('canvas'),g=tx.getContext('2d',{alpha:false}),T=tube(cv,tx);
@@ -137,6 +138,12 @@ function tape(){
   for(let i=0;i<C;i++){const q=all[(i+tapeX)%all.length];put(i,0,q[0],q[1])}
   hits.unshift([0,0,C,1,x=>open(all[(Math.floor(x)+tapeX)%all.length][2])]);
 }
+// VINTAGE's own coin and X account, once they are set in coin.js
+function own(){
+  if(!CA&&!X)return;put(0,2,' '.repeat(C),N);let x=1;
+  if(CA){put(x,2,'$VINTAGE',B);put(x+9,2,wide?CA:cut(CA),N);x+=10+(wide?CA.length:10);button(x,2,' COPY ',()=>copy(CA));x+=8}
+  if(X)button(x,2,wide?' X @'+X.toUpperCase()+' ':' OPEN X ',()=>window.open('https://x.com/'+X,'_blank','noopener'),0);
+}
 function command(y){
   const v=inp.value.toUpperCase(),room=C-(view==='coin'?19:12);put(1,y,'►',B);put(3,y,v.slice(-room),B);
   if(!v)put(5,y,(msg||(wide?'TYPE A TICKER OR PASTE AN ADDRESS, THEN GO':'TICKER OR ADDRESS')).slice(0,room),msg?B:D);
@@ -155,7 +162,7 @@ function compose(){
   cells=new Array(C*R);hits=[];
   if(booting){let n=bootN,y=Math.max(2,(R>>1)-9),x=wide?(C>>1)-16:3;for(const [i,l] of BOOT().entries()){if(n<=0)break;put(x,y+i,l.slice(0,n),i?N:B);const k=n;n-=l.length+3;if(n<=0)put(x+Math.min(l.length,k),y+i,' ',B,1)}hit(0,0,C,R,endBoot);return}
   tape();
-  put(0,1,' '.repeat(C),N,1);put(1,1,'VINTAGE',B,1);hit(0,1,9,1,home);put(10,1,wide?'THE FIRST TERMINAL FOR SOLANA CLASSIC':'SOLANA CLASSIC',N,1);
+  put(0,1,' '.repeat(C),N,1);put(1,1,'VINTAGE',B,1);hit(0,1,9,1,home);put(10,1,wide?'SOLANA CLASSIC ON A 1985 TERMINAL':'SOLANA CLASSIC',N,1);
   const late=!boardOk||(board&&Date.now()-Math.max(board.coinsAt,board.ledgerAt)>12e4),slot=wide&&board?.ledger?'CLASSIC SLOT '+whole(board.ledger.slot)+'    ':'';right(C-2,1,slot+(late?'LINE DOWN  ':wide?'LIVE  ':'')+utc()+' UTC',N,1);
   if(wide){
    const L=Math.round(C*.565),x2=L+2,w2=C-x2,end=R-3;quote(0,3,L);
@@ -163,12 +170,12 @@ function compose(){
    if(view==='home'){const nh=11,mid=end-nh;chart(0,9,L,mid-10);PANELS[panel===4?4:0](1,mid,L-2,nh,panel===0||panel===4);
     PANELS[1](x2,3,w2,10,panel===1);PANELS[3](x2,14,w2,12,panel===3);PANELS[2](x2,Math.max(27,mid),w2,end-Math.max(27,mid),panel===2)}
    else{chart(0,9,L,end-10);const a=Math.round((end-3)*.42);title(x2,3,w2,'','TRADES',0);trades(x2,4,w2,a-2);title(x2,3+a,w2,'','COIN',0);file(x2,4+a,w2,8);title(x2,13+a,w2,'','COPIES',0);twins(x2,14+a,w2,end-14-a)}
-   command(R-2);fkeys(R-1,1);
+   own();command(R-2);fkeys(R-1,1);
   }else{
    const ph=13,fy=R-2,py=fy-2-ph;quote(0,3,C);chart(0,9,C,py-10);
    if(view==='home')PANELS[panel](0,py,C,ph,1);
    else{put(0,py,' '.repeat(C),N,0);line(0,py,C);let q=1;FILE.forEach((n,i)=>{button(q,py,' '+n+' ',()=>{sub=i;upd()},i===sub?1:0);q+=n.length+3});[trades,file,twins][sub](0,py+1,C,ph-1)}
-   command(fy-2);fkeys(fy,2);
+   own();command(fy-2);fkeys(fy,2);
   }
 }
 // ---------- cell painter ----------

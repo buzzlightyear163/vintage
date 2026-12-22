@@ -1,5 +1,5 @@
 # VINTAGE
-The first terminal for Solana Classic. Independent: not run by YokaiCapital, Solana Classic or Solana.
+Solana Classic on a 1985 terminal. Independent: not run by YokaiCapital, Solana Classic or Solana.
 
 - `public/` the screen (a character grid drawn on canvas, sent through a WebGL picture tube)
 - `api/board` prices, Classic ledger coins and bridge state
