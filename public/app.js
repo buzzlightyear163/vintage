@@ -83,7 +83,7 @@ const PANELS=[
 const FILE=['TRADES','COIN','COPIES'];
 function trades(x,y,w,h){
   put(x+1,y,'UTC',D);const m=w>50;put(x+(m?11:10),y,'SIDE',D);right(x+(m?28:22),y,'USD',D);right(x+w-(m?12:13),y,'PRICE',D);right(x+w-2,y,'WALLET',D);
-  if(!live.trades)return wait(x,y+3,w,live.err?'NO REPLY FROM THE TRADE FEED':'READING THE LINE');if(!live.trades.length)return wait(x,y+3,w,subject().ledger?'THE NEXT TRADE PRINTS HERE':'NO TRADES YET');
+  if(!live.trades)return wait(x,y+3,w,live.err?'NO REPLY FROM THE TRADE FEED':'READING THE LINE');if(!live.trades.length)return wait(x,y+3,w,subject().ledger?'NEW TRADES PRINT HERE AS THEY HAPPEN':'NO TRADES YET');
   live.trades.slice(0,h-1).forEach((t,i)=>{const q=y+1+i;put(x+1,q,t.at,D);put(x+(m?11:10),q,t.b?'▲BUY':'▼SELL',t.b?B:D+.08);right(x+(m?28:22),q,usd(t.usd),t.usd>=1e3?B:N);right(x+w-(m?12:13),q,px(t.p));right(x+w-2,q,(t.w||'').slice(0,6),D)});
 }
 function file(x,y,w,h){
