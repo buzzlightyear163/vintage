@@ -15,6 +15,7 @@ for i in range(170):
     o=p;p*=1+random.gauss(.008,.06);K.append([now//900*900-(169-i)*900,o,max(o,p)*1.03,min(o,p)*.97,p,random.random()**3*9e5])
 def api(r):
     u=r.request.url
+    if '/api/chart' in u:return r.fulfill(status=503,body='{}')
     if '/api/board' in u:d=board
     elif '/api/watch' in u:d=watch
     elif '/api/trades' in u:d=dict(at=now,down=False,trades=[dict(b=random.random()>.5,n=random.random()*9000,k=random.random()*1000+90000,w='2UciazCM',at=now-i*400) for i in range(30)])
