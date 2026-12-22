@@ -77,6 +77,7 @@ const PANELS=[
   if(!b||b.ready==null)return wait(x,y+5,w,board?'NO REPLY FROM THE BRIDGE':'READING THE LINE');
   const s=[['STATE',b.ready?'READY':'CLOSED',B]];if(b.locked!=null)s.push(['LOCKED ON SOLANA',whole(b.locked)+un,B]);
   if(b.locked!=null&&board.usd)s.push(['WORTH','$'+usd(b.locked*board.usd),N]);s.push(['RUN BY','ONE OPERATOR',N]);for(const f of b.flows||[])s.push([new Date(f.at*1e3).toISOString().slice(11,16)+(f.n>0?' ►TO CLASSIC':' ▼BACK TO SOLANA'),(Math.abs(f.n)<1?Math.abs(f.n).toFixed(2):whole(Math.abs(f.n)))+un,f.n>0?B:N]);
+  if(b.flows&&!b.flows.length&&h>9)put(x+1,y+9,'NO TRANSFERS OVER 0.01 SOLC JUST NOW.',D);
   s.slice(0,h-4).forEach((r,i)=>{const q=y+4+i,l=x+w-2-r[1].length;put(x+1,q,r[0],D+.08);for(let k=x+3+r[0].length;k<l;k++)if(k%2)put(k,q,'.',.34);right(x+w-2,q,r[1],r[2])});
  },
  function(x,y,w,h,on){
