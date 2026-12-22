@@ -32,16 +32,18 @@ with sync_playwright() as pw:
         pg.route('**/api/**',api);pg.goto('http://127.0.0.1:4173/'+hash);pg.wait_for_timeout(3500);return pg
     o=sys.argv[1]
     pg=page(1440,900,1);pg.screenshot(path=o+'/home.png')
-    pg.keyboard.type('solc');pg.keyboard.press('Enter');pg.wait_for_timeout(2500);pg.screenshot(path=o+'/coin.png');print('hash',pg.evaluate('location.hash'))
+    pg.keyboard.type('solc');pg.keyboard.press('Enter');pg.wait_for_timeout(2500);pg.screenshot(path=o+'/coin.png');[(pg.evaluate(f"dispatchEvent(new CustomEvent('tab',{{detail:{i}}}))"),pg.mouse.click(x,235),pg.wait_for_timeout(1500),pg.screenshot(path=o+f'/coin{i}.png')) for i,x in ((1,1050),(2,1155))];print('hash',pg.evaluate('location.hash'))
     pg.keyboard.press('Escape');pg.keyboard.press('F5');pg.wait_for_timeout(1500);print('F5 ok','WATCHING THE CLASSIC' in pg.inner_text('#mirror') or 'WATCHING THE CLASSIC' in pg.text_content('#mirror'))
     pg=page(1200,630,1);pg.screenshot(path=o+'/og.png')
     pg=page(390,720,2,'#CCAT');pg.screenshot(path=o+'/pcoin.png')
     pg=page(390,720,2,'#'+pools[3]['ca']);pg.screenshot(path=o+'/pledger.png')
-    pg=page(390,720,2);pg.evaluate("document.querySelectorAll('nav button')[2].click()");pg.wait_for_timeout(1500);pg.screenshot(path=o+'/phome.png')
+    pg=page(390,720,2);pg.wait_for_timeout(1500);pg.screenshot(path=o+'/phome.png')
     pg.close()
     pg=page(1440,900,1);pg.keyboard.type('cl');pg.wait_for_timeout(1500);pg.mouse.move(400,350);pg.wait_for_timeout(1500);pg.screenshot(path=o+'/search.png');pg.keyboard.press('ArrowDown');pg.keyboard.press('Enter');pg.wait_for_timeout(1500);print('picked',pg.evaluate('location.hash'))
-    pg.keyboard.press('Escape');pg.wait_for_timeout(600);pg.mouse.move(1000,185);pg.wait_for_timeout(1500);pg.screenshot(path=o+'/hover.png');pg.mouse.click(1000,185);pg.wait_for_timeout(800);print('row click',pg.evaluate('location.hash'))
+    pg.keyboard.press('Escape');pg.wait_for_timeout(600);pg.mouse.move(1000,330);pg.wait_for_timeout(1500);pg.screenshot(path=o+'/hover.png');pg.mouse.click(1000,330);pg.wait_for_timeout(800);print('row click',pg.evaluate('location.hash'))
     pg.goto('http://127.0.0.1:4173/#help');pg.wait_for_timeout(2500);pg.screenshot(path=o+'/help.png')
+    for n in ['new','trend','bridge','copy']:
+        pg.evaluate(f"location.hash='{n}'");pg.wait_for_timeout(2500);pg.screenshot(path=o+f'/p-{n}.png')
     pg=page(1024,768,1);pg.screenshot(path=o+'/small.png')
     pg=page(390,720,2,'#help');pg.screenshot(path=o+'/phelp.png')
     b.close()

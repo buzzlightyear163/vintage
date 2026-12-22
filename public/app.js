@@ -10,7 +10,8 @@ const D=.68,N=.87,B=1,TICKS=['SOLC','YOKAI','CCAT','BTCC'],WIN=['h1','h6','h24']
 const TF={'5M':['minute',5,300],'15M':['minute',15,900],'1H':['hour',1,3600],'4H':['hour',4,14400]};
 let board=null,watch=null,boardOk=true,view='home',id='SOLC',tf='15M',panel=1,sub=0,win=2,net=0;
 let live={},alerts=[],msg='',msgT=0,green=mem.get('green',0),greenNow=green,sound=0,sharp=mem.get('sharp',0),booting=true,tapeX=0,blink=true,bootN=0;
-const FK=()=>[['F1','NEW'],['F2','TREND'],['F3','BRIDGE'],['F4','COPY'],['F5','ALERT'],...(wide?[['F6','SHARP'],['F8','SOUND']]:[]),['F9','COLOR']];
+const FK=()=>[['F1','NEW'],['F2','TREND'],['F3','BRIDGE'],['F4','COPY'],['F5','ALERT']],PAGES=['new','trend','bridge','copy','alert'];
+const ABOUT=['COINS THAT JUST LAUNCHED. CLICK ONE TO OPEN IT.','WHAT PEOPLE TRADE RIGHT NOW, BUSIEST FIRST.','SOLC MOVING TO CLASSIC AND BACK AGAIN.','MANY COINS SHARE A NAME. THIS MARKS THE REAL ONE.','NEW COINS AND TRADES ON CLASSIC, AS THEY HAPPEN.'];
 
 // ---------- the screen: a grid of character cells ----------
 let over=null,touch=null,pick=0,cg=null,zones=[],scroll={};
@@ -59,16 +60,16 @@ const PANELS=[
   put(x+1,y+1,'TICKER',D);if(nm)put(x+12,y+1,'NAME',D);right(x+w-26,y+1,'AGE',D);right(x+w-13,y+1,'MCAP',D);right(x+w-2,y+1,'TRADES',D);
   if(!rows)return wait(x,y+4,w,net||boardOk?'READING THE LINE':'NO REPLY FROM THE CLASSIC LEDGER');
   const lastNote=!net&&h>9&&board.gap[0];
-  list('new'+net,x,y+2,w,h-2-(lastNote?1:0),rows,(r,q)=>{const v=net?r.mc:r.p*1e9*(board.usd||0);put(x+1,q,r.t,B);const d=twinOf(r);if(d){put(x+(nm?12:Math.min(2+r.t.length,9)),q,nm?d:' = ',B,1)}if(nm)put(x+12+(d?d.length+1:0),q,r.name.slice(0,Math.max(4,Math.min(22,w-46-(d?d.length+1:0)))));right(x+w-26,q,age(r.born));right(x+w-13,q,usd(v||null),v>1e4?B:N);right(x+w-2,q,r.n??'--');row(x,q,w-2,1,()=>open(r.ca))});
+  list('new'+net,x,y+2,w,h-2-(lastNote?1:0),rows,(r,q)=>{const v=net?r.mc:r.p*1e9*(board.usd||0);put(x+1,q,r.t,B);const d=twinOf(r);if(d){put(x+(nm?12:Math.min(2+r.t.length,9)),q,nm?d:' = ',B,1)}if(nm)put(x+12+(d?d.length+1:0),q,r.name.slice(0,Math.max(4,Math.min(22,w-46-(d?d.length+1:0)))));right(x+w-26,q,age(r.born));right(x+w-13,q,usd(v||null),v>1e4?B:N);right(x+w-2,q,r.n??'--');row(x,q,w,1,()=>open(r.ca))});
   if(lastNote){const k=board.gap[0],p=Math.abs(k.pct).toFixed(0);put(x+1,y+h-1,`${k.t} ON CLASSIC: ${p}% ${k.pct>0?'OVER':'UNDER'} SOLANA`,N)}
  },
  function(x,y,w,h,on){
   title(x,y,w,'F2','TREND',on);const k=WIN[win];
   WIN.forEach((n,i)=>button(x+w-15+i*5,y,(' '+WN[n]).padEnd(5),()=>{win=i;upd()},i===win?1:0));
-  const e=x+w-2,m=w>=52;put(x+1,y+1,'TICKER',D);right(x+(m?22:20),y+1,'LAST',D);right(x+(m?31:28),y+1,'MCAP',D);right(e-(m?9:0),y+1,'CHANGE',D);if(m)right(e,y+1,'VOLUME',D);
+  const e=x+w-3,m=w>=52,lo=w<44;put(x+1,y+1,'TICKER',D);if(!lo)right(x+(m?26:20),y+1,'PRICE',D);right(x+(m?40:lo?20:29),y+1,'MCAP',D);right(e-(m?9:0),y+1,'CHANGE',D);if(m)right(e,y+1,'VOLUME',D);
   if(!watch)return wait(x,y+4,w,'READING THE LINE');
   list('trend'+k,x,y+2,w,h-2,watch.trend.filter(r=>r[VOL[k]]>0).sort((a,b)=>(b[VOL[k]]||0)-(a[VOL[k]]||0)),(r,q)=>{const c=coreOf(r.ca)||r;
-   put(x+1,q,c.t,B);right(x+(m?22:20),q,px(c.p));right(x+(m?31:28),q,usd(c.mc));right(e-(m?9:0),q,pc(c[k]),c[k]<0?D:B);if(m)right(e,q,usd(r[VOL[k]]));row(x,q,w-2,1,()=>open(TICKS.includes(c.t)&&coreOf(c.t)?.ca===c.ca?c.t:c.ca))});
+   put(x+1,q,c.t,B);if(!lo)right(x+(m?26:20),q,px(c.p));right(x+(m?40:lo?20:29),q,usd(c.mc));right(e-(m?9:0),q,pc(c[k]),c[k]<0?D:B);if(m)right(e,q,usd(r[VOL[k]]));row(x,q,w,1,()=>open(TICKS.includes(c.t)&&coreOf(c.t)?.ca===c.ca?c.t:c.ca))});
  },
  function(x,y,w,h,on){
   title(x,y,w,'F3','BRIDGE',on);const b=board?.bridge,m=x+w-10,un=' SOLC';
@@ -92,27 +93,27 @@ const PANELS=[
 // ---------- coin page panels ----------
 const FILE=['TRADES','COIN','COPIES'];
 function trades(x,y,w,h){
-  put(x+1,y,'UTC',D);const m=w>50;put(x+(m?11:10),y,'SIDE',D);right(x+(m?28:22),y,'USD',D);right(x+w-(m?12:13),y,'PRICE',D);right(x+w-2,y,'WALLET',D);
+  put(x+1,y,'UTC',D);const m=w>50,lo=w<44;put(x+(m?11:10),y,'SIDE',D);right(x+(m?28:lo?25:22),y,'USD',D);if(!lo)right(x+w-(m?12:13),y,'PRICE',D);right(x+w-2,y,'WALLET',D);
   if(!live.trades)return wait(x,y+3,w,live.err?'NO REPLY FROM THE TRADE FEED':'READING THE LINE');if(!live.trades.length)return wait(x,y+3,w,subject().ledger?'NEW TRADES PRINT HERE AS THEY HAPPEN':'NO TRADES YET');
-  list('trades',x,y+1,w,h-1,live.trades,(t,q)=>{put(x+1,q,t.at,D);put(x+(m?11:10),q,t.b?'▲BUY':'▼SELL',t.b?B:D+.08);right(x+(m?28:22),q,usd(t.usd),t.usd>=1e3?B:N);right(x+w-(m?12:13),q,px(t.p));right(x+w-2,q,(t.w||'').slice(0,6),D)});
+  list('trades',x,y+1,w,h-1,live.trades,(t,q)=>{put(x+1,q,t.at,D);put(x+(m?11:10),q,t.b?'▲BUY':'▼SELL',t.b?B:D+.08);right(x+(m?28:lo?25:22),q,usd(t.usd),t.usd>=1e3?B:N);if(!lo)right(x+w-(m?12:13),q,px(t.p));right(x+w-2,q,(t.w||'').slice(0,6),D)});
 }
 function file(x,y,w,h){
   const s=subject(),f=live.info,row=(i,a,b,k=N)=>{if(i<h){put(x+1,y+i,a,D+.05);right(x+w-2,y+i,b,k)}};
   row(0,'LEDGER',s.ledger?'CLASSIC':'SOLANA',B);row(1,'HOLDERS',f?.n!=null?whole(f.n):s.hold!=null?whole(s.hold):s.ledger?'NOT PUBLISHED':'--',B);row(2,'TOP 10 WALLETS HOLD',f?.top!=null?f.top.toFixed(1)+'%':'--');
   if(f?.top!=null&&h>3){const n=w-3,k=Math.round(n*Math.min(1,f.top/100));for(let i=0;i<n;i++)cells[(y+3)*C+x+1+i]={c:' ',a:i<k?B:.34,vol:.6}}
   row(4,'AGE',age(s.born));row(5,'POOL',s.ledger?'CLASSIC AMM':s.dex?s.dex+' / '+s.q:'--');
-  if(h>7&&s.ca){button(x+1,y+7,' COPY ADDRESS ',()=>copy(s.ca));const u=s.ledger?'https://solanaclassic.io/markets?pool='+s.pool:s.pool?'https://dexscreener.com/solana/'+s.pool:'';if(u)button(x+16,y+7,' OPEN POOL ',()=>window.open(u,'_blank','noopener'));button(x+28,y+7,' COPY LINK ',()=>copy(location.href,'LINK COPIED'))}
+  if(h>7&&s.ca){button(x+1,y+7,' COPY ADDRESS ',()=>copy(s.ca));const u=s.ledger?'https://solanaclassic.io/markets?pool='+s.pool:s.pool?'https://dexscreener.com/solana/'+s.pool:'';if(u)button(x+16,y+7,' OPEN POOL ',()=>window.open(u,'_blank','noopener'));button(w<42?x+1:x+28,y+(w<42?9:7),' COPY LINK ',()=>copy(location.href,'LINK COPIED'))}
 }
 function twins(x,y,w,h){
   const s=subject(),r=watch?.copies.find(c=>c.ca===s.ca),of=watch?.copies.find(c=>c.t===s.t);
   if(!watch)return wait(x,y+2,w,'READING THE LINE');
-  if(!r){if(of&&!s.ledger){put(x+1,y,' COPY ',B,1);put(x+8,y,`SAME TICKER AS ${of.t}, OTHER ADDRESS.`,N);button(x+1,y+2,` OPEN ${of.t} `,()=>open(of.t))}
-   else if(of){put(x+1,y,'CLASSIC LEDGER COIN.',N);put(x+1,y+1,poolOf(s.ca)?.origin?'BACKED BY THE SOLANA COIN AT '+cut(poolOf(s.ca).origin):'NOT BACKED BY THE SOLANA COIN.',D)}
+  if(!r){if(of&&!s.ledger){put(x+1,y,' COPY ',B,1);put(x+8,y,`NOT THE REAL ${of.t}.`,N);button(x+1,y+2,` OPEN ${of.t} `,()=>open(of.t))}
+   else if(of){put(x+1,y,'CLASSIC LEDGER COIN.',N);put(x+1,y+1,poolOf(s.ca)?.origin?'BACKED 1:1 BY '+cut(poolOf(s.ca).origin):'NOT BACKED BY THE SOLANA COIN.',D)}
    else{put(x+1,y,'NOT ON THE COPY WATCH LIST.',N);put(x+1,y+1,'CHECK THE ADDRESS BEFORE YOU TRADE.',D)}return}
-  const ok=r.mark==='OFFICIAL';put(x+1,y,ok?' OFFICIAL ':r.mark,B,ok?1:0);put(x+13,y,r.why.slice(0,w-14),D+.05);
-  put(x+1,y+2,`${r.count} WITH THE SAME NAME, ${r.dry} WITHOUT LIQUIDITY.`,N);
-  put(x+1,y+3,'ADDRESS',D);right(x+24,y+3,'MCAP',D);right(x+35,y+3,'LIQ',D);right(x+w-2,y+3,'AGE',D);
-  list('twins',x,y+4,w,h-4,r.list,(c,q)=>{put(x+1,q,cut(c.ca));right(x+24,q,usd(c.mc));right(x+35,q,usd(c.liq),c.liq!=null&&c.liq<5?D:N);right(x+w-2,q,age(c.born),D);row(x,q,w-2,1,()=>open(c.ca))});
+  const ok=r.mark==='OFFICIAL';put(x+1,y,ok?' OFFICIAL ':r.mark,B,ok?1:0);put(x+1,y+1,r.why.slice(0,w-2),D+.05);
+  put(x+1,y+3,`${r.count} MORE WITH THIS NAME, ${r.dry} EMPTY`.slice(0,w-2),N);
+  put(x+1,y+4,'ADDRESS',D);right(x+20,y+4,'MCAP',D);right(x+28,y+4,'LIQ',D);right(x+w-3,y+4,'AGE',D);
+  list('twins',x,y+5,w,h-5,r.list,(c,q)=>{put(x+1,q,cut(c.ca));right(x+20,q,usd(c.mc));right(x+28,q,usd(c.liq),c.liq!=null&&c.liq<5?D:N);right(x+w-3,q,age(c.born),D);row(x,q,w,1,()=>open(c.ca))});
 }
 const tradeUrl=c=>c.ledger?'https://solanaclassic.io/markets?pool='+c.pool:c.ca?'https://jup.ag/tokens/'+c.ca:'';
 function quote(x,y,w){
@@ -142,7 +143,7 @@ function chart(x,y,w,h){
   put(x+cwid+1,y+lr,(' '+px(last)).padEnd(ax),B,1);put(x+cwid+2,y+ph+vh-1,'VOLUME',D);
   cg={x:x+1+off,y,w:n,h:ph+vh};const at=over&&over[0]>=cg.x&&over[0]<cg.x+n&&over[1]>=y&&over[1]<y+ph+vh?Math.floor(over[0]-cg.x):-1;
   if(at>=0){const v=K[at],c=cg.x+at;for(let r=y;r<y+ph+vh;r++){const i=r*C+c;if(!cells[i]?.bar&&!cells[i]?.vol)put(c,r,'│',.6)}
-   const t=new Date(v[0]*1e3).toISOString().slice(5,16).replace('-','/').replace('T',' ');put(x+1,y-1,(wide?`${t}  O ${px(v[1])}  H ${px(v[2])}  L ${px(v[3])}  C ${px(v[4])}  VOL ${usd(v[5])}`:`${t.slice(6)} ${px(v[4])} VOL ${usd(v[5])}`).slice(0,w-(s.ledger||!wide?24:2)).padEnd(wide?w-2:0),B)}
+   const t=new Date(v[0]*1e3).toISOString().slice(5,16).replace('-','/').replace('T',' ');put(x+1,y-1,(w>=84?`${t}  O ${px(v[1])}  H ${px(v[2])}  L ${px(v[3])}  C ${px(v[4])}  VOL ${usd(v[5])}`:`${t.slice(6)} ${px(v[4])} VOL ${usd(v[5])}`).slice(0,w-(s.ledger?2:25)),B)}
   const lab=Math.min(cwid>60?5:3,Math.floor(n/7));for(let i=0;i<lab;i++){const j=lab>1?Math.round(i*(n-1)/(lab-1)):0,d=new Date(K[j][0]*1e3).toISOString(),t=tf==='4H'&&!s.ledger?d.slice(5,10).replace('-','/'):d.slice(11,16);put(Math.min(x+1+off+j-(i?2:0),x+cwid-4),y+h-1,t,D)}
   put(x+cwid+2,y+h-1,'UTC',D);
 }
@@ -158,12 +159,13 @@ function own(){
   if(CA){put(x,2,'$VINTAGE',B);put(x+9,2,wide?CA:cut(CA),N);x+=10+(wide?CA.length:10);button(x,2,' COPY ',()=>copy(CA));x+=8}
   if(X)button(x,2,wide?' X @'+X.toUpperCase()+' ':' OPEN X ',()=>window.open('https://x.com/'+X,'_blank','noopener'),0);
 }
-const HELP=[['WHAT IS THIS?',1],['THE SOLANA CLASSIC MARKET ON ONE SCREEN.'],[''],['START HERE',1],['CLICK ANY COIN: CHART, TRADES AND HOLDERS.'],['OR SEARCH: TYPE A NAME OR PASTE AN ADDRESS.'],['POINT AT THE CHART TO READ ANY CANDLE.'],['TRADE OPENS THE COIN WHERE YOU CAN BUY IT.'],['HOME OR VINTAGE TAKES YOU BACK.'],[''],['THE KEYS',1],
- ['F1 NEW     COINS THAT JUST LAUNCHED'],['F2 TREND   WHAT IS TRADED MOST RIGHT NOW'],['F3 BRIDGE  SOLC MOVING TO CLASSIC AND BACK'],['F4 COPY    WHICH COIN IS THE REAL ONE'],['F5 ALERT   NEW COINS AND TRADES, LIVE'],['F6 SHARP   FLAT, CLEAR SCREEN',2],['F8 SOUND   KEY CLICKS AND ALERT BEEPS',2],['F9 COLOR   AMBER OR GREEN'],[''],
- ['IS THIS COIN REAL?',1],['OFFICIAL    NAMED BY SOLANA CLASSIC, OR MADE'],['            BY THE WALLET THAT CREATED SOLC'],['UNVERIFIED  WE FOUND NO SUCH PROOF'],['NO SOURCE   IT LISTS NO SITE OR X AT ALL'],[''],['INDEPENDENT. NOT RUN BY YOKAICAPITAL,'],['SOLANA CLASSIC OR SOLANA.']];
+const HELP=[['START HERE',1],['CLICK ANY COIN: CHART, TRADES AND HOLDERS.'],['OR SEARCH: TYPE A NAME OR PASTE AN ADDRESS.'],['POINT AT THE CHART TO READ ANY CANDLE.'],['TRADE OPENS THE COIN WHERE YOU CAN BUY IT.'],[''],
+ ['F1 NEW     COINS THAT JUST LAUNCHED'],['F2 TREND   WHAT IS TRADED MOST RIGHT NOW'],['F3 BRIDGE  SOLC MOVING TO CLASSIC AND BACK'],['F4 COPY    WHICH COIN IS THE REAL ONE'],['F5 ALERT   NEW COINS AND TRADES, LIVE'],[''],
+ ['IS THIS COIN REAL?',1],['OFFICIAL    NAMED BY SOLANA CLASSIC, OR MADE'],['            BY THE WALLET THAT CREATED SOLC'],['UNVERIFIED  WE FOUND NO SUCH PROOF'],['NO SOURCE   IT LISTS NO SITE OR X AT ALL'],['']];
 function help(){
-  const L=HELP.filter(l=>wide||l[1]!==2),w=52,x=wide?(C-w)>>1:Math.max(0,(C-46)>>1),y=wide?Math.max(3,(R-3-L.length)>>1):3;
-  hit(0,2,C,R-(wide?4:7),home);L.forEach(([t,h],i)=>{if(y+i<R-(wide?3:5)){t=wide?t:t.replace(/^(F\d \w+) +/,(m,a)=>a.padEnd(10));put(x+1,y+i,h===1?' '+t+' ':t,h===1?B:N,h===1?1:0)}});
+  const w=50,x=wide?(C-w)>>1:Math.max(0,(C-46)>>1),y=7;
+  HELP.forEach(([t,h],i)=>{t=wide?t:t.replace(/^(F\d \w+) +/,(m,a)=>a.padEnd(10));put(x+1,y+i,h===1?' '+t+' ':t,h===1?B:N,h===1?1:0)});
+  const q=y+HELP.length;button(x+1,q,green?' GREEN ':' AMBER ',()=>key('F9'));button(x+10,q,sharp?' FLAT SCREEN ':' CURVED SCREEN ',()=>key('F6'));button(x+27,q,sound?' SOUND ON ':' SOUND OFF ',flipSound);
 }
 const everyCoin=()=>{const m=new Map();for(const c of board?.coins||[])m.set(c.ca,{...c,k:c.t});for(const c of [...(watch?.trend||[]),...(watch?.fresh||[])])if(!m.has(c.ca))m.set(c.ca,{...c,k:c.ca});for(const p of board?.ledger?.pools||[])m.set(p.ca,{...p,mc:p.p*1e9*(board.usd||0),k:p.ca,ledger:1});return[...m.values()]};
 function matches(){
@@ -172,19 +174,19 @@ function matches(){
 }
 function suggest(y){
   const m=matches();if(!m.length)return;pick=Math.min(pick,m.length-1);const w=Math.min(C,60);
-  m.forEach((c,i)=>{const q=y-m.length+i,on=i===pick?1:0;put(0,q,' '.repeat(w),on?B:.36,1);const t=(x,s,a=B)=>{for(let k=0;k<s.length;k++)if(x+k<w)cells[q*C+x+k]={c:s[k],a:on?B:a,inv:on}};
+  m.forEach((c,i)=>{const q=y+1+i,on=i===pick?1:0;put(0,q,' '.repeat(w),on?B:.36,1);const t=(x,s,a=B)=>{for(let k=0;k<s.length;k++)if(x+k<w)cells[q*C+x+k]={c:s[k],a:on?B:a,inv:on}};
    if(!on)for(let k=0;k<w;k++)cells[q*C+k]=undefined;t(1,on?'►':' ');t(3,c.t);if(w>50)t(15,c.name.slice(0,20),N);t(w-20,c.ledger?'CLASSIC':'SOLANA',N);const s=usd(c.mc);t(w-1-s.length,s);hits.unshift([0,q,w,1,()=>open(c.k),1])});
-  put(0,y-m.length-1,'─'.repeat(w),D);
+  put(0,y+1+m.length,'─'.repeat(w),D);
 }
 function command(y){
-  const v=inp.value.toUpperCase(),room=C-(view!=='home'?19:12);put(1,y,'►',B);put(3,y,v.slice(-room),B);
-  if(!v)put(5,y,(msg||(wide?'SEARCH A COIN, OR PASTE AN ADDRESS':'SEARCH A COIN')).slice(0,room),msg?B:D);
-  if(blink)put(3+Math.min(v.length,room),y,' ',B,1);
+  const v=inp.value.toUpperCase(),room=C-(view!=='home'?20:13);line(0,y-1,C);line(0,y+1,C);put(1,y,'►',B);put(4,y,v.slice(-room),B);
+  if(!v)put(6,y,(msg||(wide?'SEARCH A COIN, OR PASTE AN ADDRESS':'SEARCH A COIN')).slice(0,room),msg?B:N);
+  if(blink)put(4+Math.min(v.length,room),y,' ',B,1);
   put(C-7,y,'  GO  ',B,1);hit(C-9,y-1,9,3,run);if(view!=='home'){put(C-14,y,' HOME ',B,1);hit(C-15,y-1,7,3,home)}
-  else if(wide)right(C-10,y,'INDEPENDENT. NOT RUN BY YOKAICAPITAL, SOLANA CLASSIC OR SOLANA.',D);
 }
+function tabs(x,y,w,h){line(x,y,w);let q=x+1;FILE.forEach((n,i)=>{button(q,y,' '+n+' ',()=>{sub=i;upd()},i===sub?1:0);q+=n.length+3});[trades,file,twins][sub](x,y+1,w,h-1)}
 function fkeys(y,h){
-  const K=FK(),w=C/K.length;K.forEach((f,i)=>{const a=Math.round(i*w),b=Math.round((i+1)*w)-1,on=(view==='home'&&i===panel)||(f[1]==='SOUND'&&sound)||(f[1]==='SHARP'&&sharp);
+  const K=FK(),w=C/K.length;K.forEach((f,i)=>{const a=Math.round(i*w),b=Math.round((i+1)*w)-1,on=view==='page'&&i===panel;
    for(let r=0;r<h;r++)put(a,y+r,' '.repeat(b-a),on?B:D+.08,1);
    if(h>1){put(a+1,y,f[0],on?B:D+.08,1);put(a+1,y+1,f[1],on?B:D+.08,1)}else put(a+1,y,f[0]+' '+f[1],on?B:D+.08,1);
    hit(a,y-(h>1?0:1),b-a+1,h+1,()=>key(f[0]))});
@@ -195,20 +197,15 @@ function compose(){
   if(booting){let n=bootN,y=Math.max(2,(R>>1)-9),x=wide?(C>>1)-16:3;for(const [i,l] of BOOT().entries()){if(n<=0)break;put(x,y+i,l.slice(0,n),i?N:B);const k=n;n-=l.length+3;if(n<=0)put(x+Math.min(l.length,k),y+i,' ',B,1)}hit(0,0,C,R,endBoot);return}
   tape();
   put(0,1,' '.repeat(C),N,1);put(1,1,'VINTAGE',B,1);hit(0,1,9,1,home);put(10,1,wide?'SOLANA CLASSIC ON A 1985 TERMINAL':'SOLANA CLASSIC',N,1);button(C-6,1,' HELP ',()=>{if(location.hash==='#help')home();else location.hash='help'});
-  const late=!boardOk||(board&&Date.now()-Math.max(board.coinsAt,board.ledgerAt)>12e4),slot=wide&&board?.ledger?'CLASSIC SLOT '+whole(board.ledger.slot)+'    ':'';right(C-8,1,slot+(late?'LINE DOWN  ':wide?'LIVE  ':'')+utc()+(wide?' UTC':''),N,1);if(view==='help'){help();own();command(wide?R-2:R-4);suggest(wide?R-2:R-4);fkeys(wide?R-1:R-2,wide?1:2);return}
-  if(wide){
-   const L=Math.round(C*.565),x2=L+2,w2=C-x2,end=R-3;quote(0,3,L);
-   for(let r=2;r<end;r++)put(L,r,'│',D);
-   if(view==='home'){const nh=11,mid=end-nh;chart(0,9,L,mid-10);PANELS[panel===4?4:0](1,mid,L-2,nh,panel===0||panel===4);
-    PANELS[1](x2,3,w2,10,panel===1);PANELS[3](x2,14,w2,12,panel===3);PANELS[2](x2,Math.max(27,mid),w2,end-Math.max(27,mid),panel===2)}
-   else{chart(0,9,L,end-10);const a=Math.round((end-3)*.42);title(x2,3,w2,'','TRADES',0);trades(x2,4,w2,a-2);title(x2,3+a,w2,'','COIN',0);file(x2,4+a,w2,8);title(x2,13+a,w2,'','COPIES',0);twins(x2,14+a,w2,end-14-a)}
-   own();command(R-2);suggest(R-2);fkeys(R-1,1);
-  }else{
-   const ph=13,fy=R-2,py=fy-2-ph;quote(0,3,C);chart(0,9,C,py-10);
-   if(view==='home')PANELS[panel](0,py,C,ph,1);
-   else{put(0,py,' '.repeat(C),N,0);line(0,py,C);let q=1;FILE.forEach((n,i)=>{button(q,py,' '+n+' ',()=>{sub=i;upd()},i===sub?1:0);q+=n.length+3});[trades,file,twins][sub](0,py+1,C,ph-1)}
-   own();command(fy-2);suggest(fy-2);fkeys(fy,2);
-  }
+  const late=!boardOk||(board&&Date.now()-Math.max(board.coinsAt,board.ledgerAt)>12e4),slot=wide&&board?.ledger?'CLASSIC SLOT '+whole(board.ledger.slot)+'    ':'';right(C-8,1,slot+(late?'LINE DOWN  ':wide?'LIVE  ':'')+utc()+(wide?' UTC':''),N,1);if(view==='help'){help();own();command(4);suggest(4);fkeys(wide?R-1:R-2,wide?1:2);return}
+  const ky=wide?R-1:R-2,end=wide?R-3:R-3,top=7;
+  if(view==='page'){const w=Math.min(C-(wide?8:0),84),x=(C-w)>>1;put(x+1,top,ABOUT[panel].slice(0,w-2),N);PANELS[panel](x,top+2,w,end-top-2,1)}
+  else if(wide){
+   const L=Math.round(C*.6),x2=L+2,w2=C-x2-1;quote(0,top,L);chart(0,top+6,L,end-top-6);for(let q=top;q<end;q++)put(L,q,'│',D);
+   if(view==='home')PANELS[1](x2,top,w2,end-top,0);else tabs(x2,top,w2,end-top);
+  }else{const ph=view==='home'?12:14,py=end-ph;quote(0,top,C);chart(0,top+6,C,py-top-7);if(view==='home')PANELS[1](0,py,C,ph,0);else tabs(0,py,C,ph)}
+  if(wide)put(1,R-2,'INDEPENDENT. NOT RUN BY YOKAICAPITAL, SOLANA CLASSIC OR SOLANA.',D);
+  own();command(4);suggest(4);fkeys(ky,wide?1:2);
 }
 // ---------- cell painter ----------
 const ink=a=>{const v=Math.round(a*255);return`rgb(${v},${v},${v})`};
@@ -236,10 +233,10 @@ const upd=()=>{paint();read()};
 function size(){
   const w=innerWidth,h=innerHeight;if(!w||!h)return;dpr=w<600?Math.min(devicePixelRatio||1,3):Math.min(devicePixelRatio||1,2,2400/w);
   wide=w>=980&&h>=560;W=cv.width=tx.width=Math.round(w*dpr);H=cv.height=tx.height=Math.round(h*dpr);bez=w<600?5:12;pad=(w<600?7:20)*dpr;const iw=W-2*pad,ih=H-2*pad;
-  if(wide){R=h<780?38:41;ch=ih/R;C=Math.max(114,Math.min(168,Math.round(iw/(ch/2.08))));cw=iw/C}
+  if(wide){R=h<780?29:31;ch=ih/R;C=Math.max(90,Math.min(132,Math.round(iw/(ch/2.08))));cw=iw/C}
   else{C=w<560?46:Math.max(56,Math.min(84,Math.round(w/9.6)));cw=iw/C;R=Math.max(34,Math.min(56,Math.floor(ih/(cw*2.12))));ch=ih/R}
-  if(!wide||panel<4)panel=Math.min(panel,4);curve=sharp?0:wide?.03:.016;g.fillStyle='#000';g.fillRect(0,0,W,H);g.font=`${Math.min(cw/.4,ch*1.22)}px VT`;g.textBaseline='alphabetic';T.size(W,H);
-  shown=[];paint(true);read();const y=(pad+(wide?R-2:R-4)*ch)/dpr;Object.assign(inp.style,{left:pad/dpr+'px',top:y-10+'px',width:(C-16)*cw/dpr+'px',height:ch/dpr+20+'px'});
+  curve=sharp?0:wide?.03:.016;g.fillStyle='#000';g.fillRect(0,0,W,H);g.font=`${Math.min(cw/.4,ch*1.22)}px VT`;g.textBaseline='alphabetic';T.size(W,H);
+  shown=[];paint(true);read();const y=(pad+4*ch)/dpr;Object.assign(inp.style,{left:pad/dpr+'px',top:y-10+'px',width:(C-16)*cw/dpr+'px',height:ch/dpr+20+'px'});
 }
 
 // ---------- lines out ----------
@@ -277,10 +274,10 @@ let ac;const beep=(f,d=.05,w=0)=>{if(!sound||!ac)return;const o=ac.createOscilla
 function flipSound(){sound=sound?0:1;if(sound){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();beep(660,.08)}say(sound?'SOUND ON':'SOUND OFF');upd()}
 const copy=async(s,t='ADDRESS COPIED')=>{try{await navigator.clipboard.writeText(s);say(t)}catch{say(s)}upd()};
 function endBoot(){if(!booting)return;booting=false;try{sessionStorage.setItem('booted',1)}catch{}if(!mem.get('been',0)){mem.set('been',1);say('NEW HERE? PRESS HELP');msgT+=7000}paint(true);read()}
-const route=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&(TICKS.includes(h.toUpperCase())||/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(h))){const n=TICKS.includes(h.toUpperCase())?h.toUpperCase():h;if(n!==id||view!=='coin')sub=0;view='coin';id=n}else view=h==='help'?'help':'home';scroll={};pull(true);upd()};
+const route=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&(TICKS.includes(h.toUpperCase())||/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(h))){const n=TICKS.includes(h.toUpperCase())?h.toUpperCase():h;if(n!==id||view!=='coin')sub=0;view='coin';id=n}else if(PAGES.includes(h)){view='page';panel=PAGES.indexOf(h)}else view=h==='help'?'help':'home';scroll={};pull(true);upd()};
 function open(k){inp.value='';const c=TICKS.find(t=>coreOf(t)?.ca===k);if(location.hash==='#'+(c||k))route();else location.hash=c||k}
 function home(){inp.value='';if(location.hash)history.pushState(null,'',location.pathname);route()}
-function key(f){beep(520,.03);const i=['F1','F2','F3','F4','F5'].indexOf(f);if(f==='F9'){green=1-green;mem.set('green',green);say(green?'GREEN PHOSPHOR':'AMBER PHOSPHOR')}else if(f==='F8')return flipSound();else if(i>=0){if(view==='home'&&panel===i){if(i===0)net=1-net;if(i===1)win=(win+1)%3}panel=i;if(view!=='home')home()}else if(f==='F6'){sharp=1-sharp;mem.set('sharp',sharp);say(sharp?'SHARP SCREEN':'CURVED SCREEN');size()}upd()}
+function key(f){beep(520,.03);const i=['F1','F2','F3','F4','F5'].indexOf(f);if(f==='F9'){green=1-green;mem.set('green',green);say(green?'GREEN PHOSPHOR':'AMBER PHOSPHOR')}else if(f==='F8')return flipSound();else if(i>=0){if(view==='page'&&panel===i){if(i===0)net=1-net;if(i===1)win=(win+1)%3}else{location.hash=PAGES[i];return}}else if(f==='F6'){sharp=1-sharp;mem.set('sharp',sharp);say(sharp?'SHARP SCREEN':'CURVED SCREEN');size()}upd()}
 function run(){
   const m=matches(),chosen=pick||(m[0]&&m[0].t!==inp.value.trim().toUpperCase())?m[pick]:null;
   const raw=inp.value.trim().replace(/\s*<?\bGO\b>?$/i,'').trim(),v=raw.toUpperCase();inp.value='';beep(780,.05);const p0=pick;pick=0;
@@ -294,7 +291,7 @@ inp.addEventListener('input',()=>{pick=0;beep(300+Math.random()*60,.015);upd()})
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey){if(e.key.toLowerCase()==='v')inp.focus();return}
   if(booting){endBoot();if(e.key.length>1)return}
-  if(FK().some(f=>f[0]===e.key)){e.preventDefault();return key(e.key)}if(e.target.closest?.('nav'))return;
+  if(/^F([1-689])$/.test(e.key)){e.preventDefault();return key(e.key)}if(e.target.closest?.('nav'))return;
   if(e.key==='Escape'){if(inp.value){inp.value='';pick=0;return upd()}return home()}
   const n=matches().length;if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab')){e.preventDefault();pick=(pick+(e.key==='ArrowUp'?n-1:1))%n;return upd()}
   if(e.key==='?'&&!inp.value){e.preventDefault();location.hash='help';return}if(e.key==='Enter'){e.preventDefault();run()}else if(e.key.length===1&&document.activeElement!==inp)inp.focus();
@@ -314,7 +311,7 @@ cv.addEventListener('pointermove',e=>{
   cv.style.cursor=target(e)?'pointer':cg&&p[0]>=cg.x&&p[0]<cg.x+cg.w&&p[1]>=cg.y&&p[1]<cg.y+cg.h?'crosshair':'default';
   if(!over||Math.floor(over[0])!==Math.floor(p[0])||Math.floor(over[1])!==Math.floor(p[1])){over=p;paint()}
 });
-const nav=document.getElementById('keys');[['F1','NEW'],['F2','TREND'],['F3','BRIDGE'],['F4','COPY'],['F5','ALERT'],['F6','SHARP'],['F8','SOUND'],['F9','COLOR']].forEach(f=>{const b=document.createElement('button');b.textContent=f.join(' ');b.onclick=()=>{endBoot();key(f[0])};nav.append(b)});
+const nav=document.getElementById('keys');[...FK(),['F6','SHARP'],['F8','SOUND'],['F9','COLOR']].forEach(f=>{const b=document.createElement('button');b.textContent=f.join(' ');b.onclick=()=>{endBoot();key(f[0])};nav.append(b)});
 let last=0,tick=0,bl=0,settle=0;
 function frame(t){
   requestAnimationFrame(frame);if(t-last<30)return;last=t;let go=false;
