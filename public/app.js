@@ -59,7 +59,7 @@ const PANELS=[
   put(x+1,y+1,'TICKER',D);if(nm)put(x+12,y+1,'NAME',D);right(x+w-26,y+1,'AGE',D);right(x+w-13,y+1,'MCAP',D);right(x+w-2,y+1,'TRADES',D);
   if(!rows)return wait(x,y+4,w,net||boardOk?'READING THE LINE':'NO REPLY FROM THE CLASSIC LEDGER');
   const lastNote=!net&&h>9&&board.gap[0];
-  list('new'+net,x,y+2,w,h-2-(lastNote?1:0),rows,(r,q)=>{const v=net?r.mc:r.p*1e9*(board.usd||0);put(x+1,q,r.t,B);const d=twinOf(r);if(d){put(x+(nm?12:Math.min(2+r.t.length,9)),q,nm?d:' = ',B,1)}if(nm)put(x+12+(d?d.length+1:0),q,r.name.slice(0,d?13:22));right(x+w-26,q,age(r.born));right(x+w-13,q,usd(v||null),v>1e4?B:N);right(x+w-2,q,r.n??'--');row(x,q,w-2,1,()=>open(r.ca))});
+  list('new'+net,x,y+2,w,h-2-(lastNote?1:0),rows,(r,q)=>{const v=net?r.mc:r.p*1e9*(board.usd||0);put(x+1,q,r.t,B);const d=twinOf(r);if(d){put(x+(nm?12:Math.min(2+r.t.length,9)),q,nm?d:' = ',B,1)}if(nm)put(x+12+(d?d.length+1:0),q,r.name.slice(0,Math.max(4,Math.min(22,w-46-(d?d.length+1:0)))));right(x+w-26,q,age(r.born));right(x+w-13,q,usd(v||null),v>1e4?B:N);right(x+w-2,q,r.n??'--');row(x,q,w-2,1,()=>open(r.ca))});
   if(lastNote){const k=board.gap[0],p=Math.abs(k.pct).toFixed(0);put(x+1,y+h-1,`${k.t} ON CLASSIC: ${p}% ${k.pct>0?'OVER':'UNDER'} SOLANA`,N)}
  },
  function(x,y,w,h,on){

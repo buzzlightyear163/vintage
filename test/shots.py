@@ -42,5 +42,6 @@ with sync_playwright() as pw:
     pg=page(1440,900,1);pg.keyboard.type('cl');pg.wait_for_timeout(1500);pg.mouse.move(400,350);pg.wait_for_timeout(1500);pg.screenshot(path=o+'/search.png');pg.keyboard.press('ArrowDown');pg.keyboard.press('Enter');pg.wait_for_timeout(1500);print('picked',pg.evaluate('location.hash'))
     pg.keyboard.press('Escape');pg.wait_for_timeout(600);pg.mouse.move(1000,185);pg.wait_for_timeout(1500);pg.screenshot(path=o+'/hover.png');pg.mouse.click(1000,185);pg.wait_for_timeout(800);print('row click',pg.evaluate('location.hash'))
     pg.goto('http://127.0.0.1:4173/#help');pg.wait_for_timeout(2500);pg.screenshot(path=o+'/help.png')
+    pg=page(1024,768,1);pg.screenshot(path=o+'/small.png')
     pg=page(390,720,2,'#help');pg.screenshot(path=o+'/phelp.png')
     b.close()
