@@ -5,14 +5,14 @@ const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4
 const FS={
  hold:'uniform sampler2D a,b;uniform float top;void main(){float t=texture2D(a,vec2(v.x,1.-v.y)).r;float o=texture2D(b,v).r*step(v.y,top);gl_FragColor=vec4(vec3(max(t,o*.8-.012)),1.);}',
  blur:'uniform sampler2D a;uniform vec2 d;void main(){float s=texture2D(a,v).r*.2;for(int i=1;i<6;i++){float f=float(i);float w=.15*exp(-f*f*.1);s+=(texture2D(a,v+d*f).r+texture2D(a,v-d*f).r)*w;}gl_FragColor=vec4(vec3(s),1.);}',
- tube:`uniform sampler2D a,b;uniform vec2 res;uniform float k,lines,gr,bez;
+ tube:`uniform sampler2D a,b;uniform vec2 res;uniform float k,lines,gr,bez,scan;
  vec2 bend(vec2 c){return c*(1.+k*c.yx*c.yx);}
  void main(){vec2 m=vec2(bez)/res;vec2 c=(v-.5)/(.5-m)*.5*2.;vec2 s=bend(c);vec2 u=s*.5+.5;
  vec3 base=mix(vec3(1.,.57,.06),vec3(.22,1.,.36),gr),hot=mix(vec3(1.,.84,.46),vec3(.78,1.,.8),gr);
  vec2 q=abs(s);float r=.045;vec2 asp=vec2(res.x/res.y,1.);if(asp.x<1.)asp=vec2(1.,res.y/res.x);
  vec2 e=max((q-1.)*asp+r*2.,0.);float dist=length(e)-r*2.;float inside=1.-smoothstep(-.004,.004,dist);
  float t=texture2D(a,u).r;float glow=texture2D(b,u).r;
- float sc=.80+.20*sin(u.y*lines*6.28318);sc=mix(sc,1.,t*.25);
+ float sc=1.-scan+scan*sin(u.y*lines*6.28318);sc=mix(sc,1.,t*.25);
  vec3 col=mix(base*t,hot*t,smoothstep(.6,1.,t)*.8)*sc*1.08+base*glow*.42;
  float vig=1.-.32*dot(c*c,c*c)*.5;col+=base*(.030+.02*(1.-dot(c,c)*.4));col*=vig;
  float gl0=smoothstep(.9,0.,length((c-vec2(-.55,.75))*vec2(.8,1.5)));col+=vec3(.022)*gl0;
@@ -32,5 +32,5 @@ return{gl,
   if(o.dirty){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)}
   F.reverse();pass(P.hold,F[0],[tex.t,F[1].t],{top:o.top});
   pass(P.blur,F.b1,[F[0].t],{d:[1.3/F.b1.w,0]});pass(P.blur,F.b2,[F.b1.t],{d:[0,1.3/F.b2.h]});
-  pass(P.tube,null,[F[0].t,F.b2.t],{res:[W,H],k:o.curve,lines:o.lines,gr:o.green,bez:o.bez});
+  pass(P.tube,null,[F[0].t,F.b2.t],{res:[W,H],k:o.curve,lines:o.lines,scan:o.scan??.2,gr:o.green,bez:o.bez});
  }}}
