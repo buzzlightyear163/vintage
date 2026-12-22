@@ -93,9 +93,9 @@ const PANELS=[
 // ---------- coin page panels ----------
 const FILE=['TRADES','COIN','COPIES'];
 function trades(x,y,w,h){
-  put(x+1,y,'UTC',D);const m=w>50,lo=w<44;put(x+(m?11:10),y,'SIDE',D);right(x+(m?28:lo?25:22),y,'USD',D);if(!lo)right(x+w-(m?12:13),y,'PRICE',D);right(x+w-2,y,'WALLET',D);
-  if(!live.trades)return wait(x,y+3,w,live.err?'NO REPLY FROM THE TRADE FEED':'READING THE LINE');if(!live.trades.length)return wait(x,y+3,w,subject().ledger?'NEW TRADES PRINT HERE AS THEY HAPPEN':'NO TRADES YET');
-  list('trades',x,y+1,w,h-1,live.trades,(t,q)=>{put(x+1,q,t.at,D);put(x+(m?11:10),q,t.b?'▲BUY':'▼SELL',t.b?B:D+.08);right(x+(m?28:lo?25:22),q,usd(t.usd),t.usd>=1e3?B:N);if(!lo)right(x+w-(m?12:13),q,px(t.p));right(x+w-2,q,(t.w||'').slice(0,6),D)});
+  put(x+1,y,'UTC',D);const m=w>50,lo=w<44;put(x+(m?11:10),y,'SIDE',D);right(x+(m?28:lo?Math.min(25,w-10):22),y,'USD',D);if(!lo)right(x+w-(m?12:13),y,'PRICE',D);right(x+w-2,y,'WALLET',D);
+  if(!live.trades)return wait(x,y+3,w,live.err?'NO REPLY FROM THE TRADE FEED':'READING THE LINE');if(!live.trades.length)return wait(x,y+3,w,subject().ledger?'NEW TRADES PRINT HERE AS THEY HAPPEN':subject().v24>0?'NO TRADE FEED FOR THIS POOL YET':'NO TRADES YET');
+  list('trades',x,y+1,w,h-1,live.trades,(t,q)=>{put(x+1,q,t.at,D);put(x+(m?11:10),q,t.b?'▲BUY':'▼SELL',t.b?B:D+.08);right(x+(m?28:lo?Math.min(25,w-10):22),q,usd(t.usd),t.usd>=1e3?B:N);if(!lo)right(x+w-(m?12:13),q,px(t.p));right(x+w-2,q,(t.w||'').slice(0,6),D)});
 }
 function file(x,y,w,h){
   const s=subject(),f=live.info,row=(i,a,b,k=N)=>{if(i<h){put(x+1,y+i,a,D+.05);right(x+w-2,y+i,b,k)}};
@@ -132,7 +132,7 @@ function ticks(lo,hi,log){
 }
 function chart(x,y,w,h){
   if(h<6)return;const ax=10,cwid=w-ax-1,vh=h>15?3:2,ph=h-vh-1,s=subject();
-  if(!live.k?.length){for(let r=y;r<y+h;r++)for(let c=x+1;c<x+w-1;c+=4)put(c+(r%2)*2,r,'.',.28);const t=live.k?(s.ledger?' CHART STARTS WITH THE NEXT TRADE ':' NO TRADES TO CHART YET '):live.kerr?' CHART LINE BUSY. TRYING AGAIN ':' DRAWING CHART ';put(x+((w-t.length)>>1),y+(h>>1),t,B,1);return}
+  if(!live.k?.length){for(let r=y;r<y+h;r++)for(let c=x+1;c<x+w-1;c+=4)put(c+(r%2)*2,r,'.',.28);const t=live.k?(s.ledger?' CHART STARTS WITH THE NEXT TRADE ':s.v24>0?' NO CHART DATA FOR THIS POOL YET ':' NO TRADES TO CHART YET '):live.kerr?' CHART LINE BUSY. TRYING AGAIN ':' DRAWING CHART ';put(x+((w-t.length)>>1),y+(h>>1),t,B,1);if(live.k&&!s.ledger&&s.v24>0&&s.pool){const b=' OPEN ON DEXSCREENER ';button(x+((w-b.length)>>1),y+(h>>1)+2,b,()=>window.open('https://dexscreener.com/solana/'+s.pool,'_blank','noopener'))}return}
   const K=live.k.slice(-cwid),n=K.length,off=cwid-n;let mn=Math.min(...K.map(v=>v[3])),mx=Math.max(...K.map(v=>v[2]));if(mx/mn<1.02){mn*=.98;mx*=1.02}
   const log=mx/mn>6,f=log?Math.log:v=>v,a=f(mn),b=f(mx),m=(b-a)*.04,lo=a-m,hi=b+m,Y=v=>(hi-f(v))/(hi-lo)*ph,mv=Math.max(...K.map(v=>v[5]),1e-9),used=new Set();
   const last=K.at(-1)[4],lr=Math.min(ph-1,Math.max(0,Math.floor(Y(last))));used.add(lr);
