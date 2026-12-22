@@ -1,11 +1,11 @@
-# Share image from real recorded answers: og.py board.json watch.json ohlc.csv
+# Share image from real recorded answers: og.py board.json watch.json chart.json
 import json,sys,http.server,threading,functools
 from playwright.sync_api import sync_playwright
 L=lambda f:json.loads(json.load(open(f))['text']);board,watch=L(sys.argv[1]),L(sys.argv[2])
-K=[[1797800000+float(r.split(',')[0])]+[float(x) for x in r.split(',')[1:]] for r in open(sys.argv[3]) if r.strip()]
+K=json.loads(json.load(open(sys.argv[3]))['text'])['k']
 now=board['at']
 def api(r):
-    u=r.request.url;d=board if 'board' in u else watch if 'watch' in u else dict(data=dict(attributes=dict(ohlcv_list=K))) if 'ohlcv' in u else []
+    u=r.request.url;d=board if 'board' in u else watch if 'watch' in u else dict(k=K) if '/chart' in u else []
     r.fulfill(json=d,headers={'access-control-allow-origin':'*'})
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
